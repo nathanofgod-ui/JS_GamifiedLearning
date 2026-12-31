@@ -5,3 +5,5 @@ Thumbs.db
 .env
 # exported progress files contain your solutions and explanations
 js-forge-progress-*.json
+# editor settings
+.vscode/

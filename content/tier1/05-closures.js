@@ -5,46 +5,63 @@ export default {
   tier: 1,
   n: 5,
   title: 'Functions & Closures',
-  blurb: 'Private state, factories, once and memoize',
+  blurb: 'Functions that remember: private state, once() and memoize()',
   note: `
-<p>Functions are values: you can store them, pass them in and return them. A <b>closure</b> is a function together with the variables from the place it was created. Those variables stay alive as long as the function does.</p>
+<p>In JavaScript, functions are values. You can store them in variables, pass them to other functions, and return them from functions. When a function is created inside another function, it keeps access to the variables around it, even after the outer function has finished running. A function together with the variables it remembers is called a <b>closure</b>.</p>
 ~~~
 function makeAdder(n) {
-  return x => x + n;   // n lives on inside the returned function
+  return x => x + n;          // this inner function remembers n
 }
-const add5 = makeAdder(5);
-add5(10);              // 15
+const add5 = makeAdder(5);   // makeAdder has finished...
+add5(10);                    // ...but add5 still knows n is 5: 15
 ~~~
 <h4>Private state</h4>
-<p>JavaScript has no access modifiers for plain functions, and doesn't need them. Variables in an outer function are unreachable from outside except through the functions you hand out.</p>
-<h4>Patterns you will meet constantly</h4>
+<p>Variables declared inside a function can't be reached from outside it. If you hand out functions that use those variables, they become the only way in. That's how you make data private without classes:</p>
+~~~
+function makeCounter() {
+  let count = 0;   // nobody outside can touch this directly
+  return { inc: () => ++count, value: () => count };
+}
+const c = makeCounter();
+c.inc();
+c.inc();
+c.value();   // 2
+c.count;     // undefined: there's no such property
+~~~
+<p>Each call to <code>makeCounter</code> creates a brand-new <code>count</code>, so two counters never interfere with each other.</p>
+<h4>Patterns you'll meet constantly</h4>
 <ul>
-<li><b>Factory</b>: a function that returns a configured object or function.</li>
-<li><b>Wrapper / decorator</b>: takes a function, returns a function that adds behaviour (logging, caching, retrying, debouncing).</li>
-<li><b>Callback with captured context</b>: event handlers and timers that remember local variables.</li>
+<li><b>Factory</b>: a function that builds and returns an object or a function, like <code>makeCounter</code>.</li>
+<li><b>Wrapper</b>: a function that takes a function and returns a new one that adds some behaviour, such as caching, logging or retrying. <code>once</code> and <code>memoize</code> in this lesson are wrappers.</li>
+<li><b>Callback</b>: a function you hand over to be called later, like an event handler or a timer. It can use the variables from where it was written.</li>
 </ul>
-<h4>Useful details</h4>
+<h4>Writing a good wrapper</h4>
 <ul>
-<li>Use rest parameters (<code>...args</code>) instead of <code>arguments</code>; arrow functions don't have <code>arguments</code> at all.</li>
-<li>Keep wrappers transparent: forward <code>this</code> and every argument, and return the result.</li>
-<li>Closures can leak memory by keeping large objects alive. Release references you no longer need.</li>
+<li>Collect all the arguments with a <b>rest parameter</b>: <code>function (...args)</code> gathers whatever was passed into an array called <code>args</code>.</li>
+<li>Call the original function with those arguments and return its result. To also pass on <code>this</code> (lesson 6), use <code>fn.apply(this, args)</code>: it calls <code>fn</code> with a chosen <code>this</code> and an array of arguments.</li>
+<li>A closure keeps its variables alive as long as the function exists, so a cache stored in a closure keeps growing until the function itself is thrown away.</li>
 </ul>`,
-  eye: 'For any returned function, ask: which variables does it close over, who else can reach them, and is that state per-call or shared by every caller?',
+  eye: 'For any function that returns another function, ask: which variables does the inner function remember, who else can reach them, and is that state created fresh for each call or shared by everyone?',
   challenges: [
     {
       id: 'closure-counter',
       type: 'code',
       title: 'Counter factory',
       xp: 40,
-      prompt: `<p>Write <code>makeCounter(start = 0, step = 1)</code>. It returns an object with four methods and <b>no other properties</b>:</p>
-<ul><li><code>inc()</code> adds <code>step</code> and returns the new value</li><li><code>dec()</code> subtracts <code>step</code> and returns the new value</li><li><code>reset()</code> goes back to <code>start</code> and returns it</li><li><code>value()</code> returns the current value</li></ul>
-<p>The count must be truly private: no property on the returned object may expose or let you change it. Two counters must not affect each other.</p>`,
+      prompt: `<p>Write <code>makeCounter(start = 0, step = 1)</code>. It returns an object with exactly four methods and <b>no other properties</b>:</p>
+<ul>
+<li><code>inc()</code> adds <code>step</code> to the count and returns the new count</li>
+<li><code>dec()</code> subtracts <code>step</code> and returns the new count</li>
+<li><code>reset()</code> sets the count back to <code>start</code> and returns it</li>
+<li><code>value()</code> returns the current count</li>
+</ul>
+<p>The count must be truly private: no property of the returned object may show it or let someone change it. Two counters must not affect each other.</p>`,
       starter: `function makeCounter(start = 0, step = 1) {
   // your code here
 }`,
       hints: [
-        'Declare a <code>let</code> variable inside <code>makeCounter</code>. The returned methods will close over it.',
-        "Return an object literal with the four methods. Don't store the count on the object."
+        'Inside <code>makeCounter</code>, create a variable: <code>let count = start;</code>. The methods you return will remember it.',
+        "Return an object containing the four methods, for example <code>inc() { count += step; return count; }</code>. Don't put <code>count</code> itself on the object."
       ],
       tests: `
 test('defaults', () => { const c = makeCounter(); eq(c.value(), 0); eq(c.inc(), 1); eq(c.inc(), 2); eq(c.dec(), 1); });
@@ -62,20 +79,25 @@ test('count is private', () => { const c = makeCounter(3); for (const k of Objec
     value() { return count; },
   };
 }`,
-      why: 'Each call creates a fresh <code>count</code>. The methods are the only code that can touch it, which is the closure version of a private field.'
+      why: "<p>Each call to <code>makeCounter</code> creates a fresh <code>count</code> variable. The four methods are created during the same call, so they remember that particular <code>count</code>, and they're the only code that can reach it. That's the closure version of a private field.</p>"
     },
     {
       id: 'closure-once',
       type: 'code',
       title: 'once()',
       xp: 40,
-      prompt: '<p>Write <code>once(fn)</code>. It returns a function that calls <code>fn</code> the first time it is called, passing along the arguments and <code>this</code>, and remembers the result. Every later call returns that first result without calling <code>fn</code> again.</p>',
+      prompt: `<p>Write <code>once(fn)</code>. It returns a new function that:</p>
+<ul>
+<li>the first time it's called, calls <code>fn</code> (passing on all the arguments and <code>this</code>) and remembers what <code>fn</code> returned;</li>
+<li>every later time, returns that same first result without calling <code>fn</code> again.</li>
+</ul>
+<p>This is useful for setup work that must only happen once. Each call to <code>once</code> makes an independent wrapper: two wrappers made from two functions each run their own function once.</p>`,
       starter: `function once(fn) {
   // your code here
 }`,
       hints: [
-        'You need two private variables: a flag for "already called" and a place to keep the result.',
-        'Return a regular <code>function</code>, not an arrow, so it can receive its own <code>this</code>. Forward it with <code>fn.apply(this, args)</code>.'
+        'You need two variables inside <code>once</code>: a flag that says whether <code>fn</code> has run yet, and a place to keep its result.',
+        'Return a regular <code>function (...args) { }</code>, not an arrow function, so it receives its own <code>this</code>. Call the original with <code>fn.apply(this, args)</code>.'
       ],
       tests: `
 test('calls fn only once', () => { let n = 0; const f = once(() => ++n); f(); f(); f(); eq(n, 1); });
@@ -95,21 +117,26 @@ test('separate wrappers are independent', () => { let n = 0; const a = once(() =
     return result;
   };
 }`,
-      why: 'A boolean flag (rather than checking <code>result === undefined</code>) is what keeps functions that return nothing from being called twice.'
+      why: "<p>The flag and the result live in the closure, so they survive between calls. Using a separate <code>true</code>/<code>false</code> flag, instead of checking whether the result is <code>undefined</code>, matters for functions that return nothing: otherwise they'd run again on every call.</p>"
     },
     {
       id: 'closure-memo',
       type: 'code',
       title: 'memoize()',
       xp: 45,
-      prompt: '<p>Write <code>memoize(fn)</code>. It returns a function that caches results by arguments. Calling it again with the same arguments returns the cached value without running <code>fn</code>. Different arguments (including different order) get separate cache entries, and a cached <code>undefined</code> still counts as a hit.</p>',
+      prompt: `<p><b>Memoizing</b> means storing a function's results so it doesn't redo work for inputs it has already seen. Write <code>memoize(fn)</code>. It returns a new function that:</p>
+<ul>
+<li>the first time it sees a set of arguments, calls <code>fn</code> and stores the result;</li>
+<li>the next time it gets the same arguments, returns the stored result without calling <code>fn</code>.</li>
+</ul>
+<p>Different arguments, including the same ones in a different order, get separate entries. A stored result of <code>undefined</code> still counts as stored. Each memoized function has its own storage: two functions made with <code>memoize</code> never share results.</p>`,
       starter: `function memoize(fn) {
   // your code here
 }`,
       hints: [
-        'A <code>Map</code> makes a good cache. For the key, turn the whole argument list into a string.',
-        '<code>JSON.stringify(args)</code> gives you a key that distinguishes <code>(2, 3)</code> from <code>(3, 2)</code>.',
-        'Check with <code>cache.has(key)</code>, not <code>cache.get(key) !== undefined</code>.'
+        'A <code>Map</code> works well as the storage: <code>cache.set(key, value)</code>, <code>cache.has(key)</code> and <code>cache.get(key)</code>. You need one key that represents the whole list of arguments.',
+        "<code>JSON.stringify(args)</code> turns the array of arguments into text, such as <code>'[2,3]'</code>, which makes a good key: <code>(2, 3)</code> and <code>(3, 2)</code> give different text.",
+        'Check with <code>cache.has(key)</code>, not with <code>cache.get(key) !== undefined</code>, so that a stored <code>undefined</code> is still found.'
       ],
       tests: `
 test('caches by argument', () => { let calls = 0; const sq = memoize(x => { calls++; return x * x; }); eq(sq(4), 16); eq(sq(4), 16); eq(calls, 1); });
@@ -127,15 +154,15 @@ test('each memoized function has its own cache', () => { let a = 0, b = 0; const
     return result;
   };
 }`,
-      why: "The cache is a closure variable, so it lives exactly as long as the memoized function. Note the limits: <code>JSON.stringify</code> keys ignore functions and treat <code>1</code> and <code>'1'</code> differently only by quotes; real libraries are careful here."
+      why: "<p>The cache is a variable in the closure, so it lasts as long as the memoized function and isn't shared with any other memoized function. The key is the text version of the arguments. That has limits: two different objects with the same contents get the same key, for example. This lesson's AI review shows a sturdier approach.</p>"
     },
     {
       id: 'closure-review',
       type: 'review',
       title: 'AI review: memoize by key',
       xp: 55,
-      context: '<p>You asked for a general-purpose <code>memoize</code> that works with any number of arguments. The assistant produced a compact version built on a string key.</p>',
-      prompt: '<p><b>The spec:</b> <code>memoize(fn)</code> caches by the exact argument list. Two calls share an entry only if they have the same number of arguments and each argument is the same value as the <code>Map</code> would judge it (so objects match by identity). Falsy results such as <code>0</code> are cached too. <code>this</code> is passed through to <code>fn</code>.</p>',
+      context: '<p>You asked an AI assistant for a general-purpose <code>memoize</code> that works with any number of arguments. It produced a compact version that builds a text key.</p>',
+      prompt: "<p><b>What it should do:</b> <code>memoize(fn)</code> stores results by the exact list of arguments. Two calls share a stored result only if they have the same number of arguments and each argument is the same value (objects only count as the same if they're the very same object). Falsy results, like <code>0</code>, are stored too. <code>this</code> is passed on to <code>fn</code>.</p>",
       code: `function memoize(fn) {
   const cache = {};
   return function (...args) {
@@ -146,16 +173,16 @@ test('each memoized function has its own cache', () => { let a = 0, b = 0; const
 }`,
       question: 'What is wrong with this code?',
       options: [
-        'Different calls produce the same key, like (1, 2) and ("1,2") or any two objects, and falsy results are never treated as cached',
+        'Different calls produce the same key, such as (1, 2) and ("1,2") or any two objects; and falsy results are never treated as stored',
         'The cache must be created inside the returned function to be private',
         'fn.apply(this, args) loses this because of the rest parameter',
-        'An assignment expression evaluates to undefined, so the first call returns nothing'
+        'An assignment gives back undefined, so the first call returns nothing'
       ],
       answer: 0,
-      diagnosis: "<code>join</code> flattens very different argument lists into the same string: <code>(1, 2)</code>, <code>('1,2')</code> and <code>([1, 2])</code> all become <code>'1,2'</code>, and every object becomes <code>'[object Object]'</code>. The truthiness check means a cached <code>0</code> or <code>''</code> is recomputed every time. The assignment expression does return the assigned value, and <code>this</code> is passed correctly.",
+      diagnosis: "<p><code>args.join(',')</code> turns very different argument lists into the same text: <code>(1, 2)</code>, <code>('1,2')</code> and <code>([1, 2])</code> all become <code>'1,2'</code>, and every object becomes <code>'[object Object]'</code>. So different calls receive each other's answers. And <code>if (cache[key])</code> only finds truthy results: a stored <code>0</code> or <code>''</code> looks missing and is recomputed every time. The other options are wrong: an assignment does give back the assigned value, and <code>this</code> is passed on correctly.</p>",
       hints: [
-        'Instead of one string key, walk a tree of <code>Map</code>s: one level per argument, so each argument is compared by the Map itself.',
-        'Store the result at the final node under a key no caller can produce (a private <code>Symbol</code>), and check with <code>has</code>, not truthiness.'
+        'Instead of one text key, use a chain of <code>Map</code>s, one level per argument. A <code>Map</code> can use any value as a key, including objects, and compares keys properly.',
+        "At the end of the chain, store the result under a key that no argument can ever be: <code>const RESULT = Symbol('result');</code>. Check with <code>has</code>, not with a truthiness check."
       ],
       tests: `
 test('caches repeat calls', () => { let n = 0; const f = memoize((a, b) => { n++; return a + b; }); eq(f(1, 2), 3); eq(f(1, 2), 3); eq(n, 1); });
@@ -179,7 +206,7 @@ test('this is passed through', () => { const o = { k: 2, m: memoize(function (x)
     return result;
   };
 }`,
-      why: 'A trie of Maps compares each argument with SameValueZero instead of turning it into text, and the depth of the node encodes the argument count. Checking <code>has</code> instead of truthiness is the same <code>||</code> versus <code>??</code> lesson from Tier 1, in another costume.'
+      why: '<p>A chain of <code>Map</code>s compares each argument as a real value instead of turning it into text, and the depth you reach encodes how many arguments there were. Checking <code>has</code> instead of truthiness is the same <code>||</code> versus <code>??</code> lesson from lesson 3, in a different form.</p>'
     }
   ]
 };

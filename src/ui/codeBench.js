@@ -1,6 +1,6 @@
 // The editor + run + explain + claim workflow shared by code challenges and AI reviews.
 import { h, icon, toast } from '../dom.js';
-import { codeBlock } from '../highlight.js';
+import { codeBlock, rich } from '../highlight.js';
 import { award } from '../rewards.js';
 import { execute } from '../runner/execute.js';
 import { att, codeBase, DIAG_COST, EXPLAIN_BONUS, has, HINT_COST, hintPenalty, markDone, S, save } from '../state.js';
@@ -85,7 +85,7 @@ export function codeBench(ch, L, idx, starter, hintsEl) {
     claimEl.replaceChildren(h('div', null,
       parts,
       h('details', { class: 'sol', open: justNow }, h('summary', null, 'Compare with a reference solution'),
-        codeBlock(ch.solution), h('p', { class: 'why', html: ch.why }),
+        codeBlock(ch.solution), h('div', { class: 'why', html: rich(ch.why) }),
         entry.explain ? h('p', { class: 'muted', style: 'font-size:13.5px' }, 'Your explanation: ' + entry.explain) : null),
       h('div', { class: 'done-actions', style: 'margin-top:12px' }, h('button', { class: 'btn', onclick: nt.go }, nt.label, icon('arrow', 15)))));
   }

@@ -81,7 +81,7 @@ export function renderReviewItem(wrap) {
       if (graded) return; graded = true; finish(false);
       runBtn.disabled = true; giveUp.disabled = true;
       after.replaceChildren(h('div', { class: 'feedback bad' }, h('b', null, 'Back to tomorrow'), 'Study the reference, then close it and try writing it in your head.'),
-        h('details', { class: 'sol', open: true, style: 'margin-top:10px' }, h('summary', null, 'Reference solution'), codeBlock(ch.solution), h('p', { class: 'why', html: ch.why })),
+        h('details', { class: 'sol', open: true, style: 'margin-top:10px' }, h('summary', null, 'Reference solution'), codeBlock(ch.solution), h('div', { class: 'why', html: rich(ch.why) })),
         h('div', { style: 'margin-top:12px' }, nextBtn()));
     } }, icon('bulb', 14), 'I\'m stuck: show the reference');
     async function run() {

@@ -189,6 +189,7 @@ test('recomputes when an input changes', () => { let runs = 0; const sel = creat
 <li>If every input result is <code>Object.is</code>-equal to the previous call's, return the cached result without running <code>resultFn</code>. The first call always computes.</li>
 <li>The selector has <code>recomputations()</code> (how many times <code>resultFn</code> ran) and <code>resetRecomputations()</code>.</li>
 <li>If <code>resultFn</code> throws, the next call must try again, not return a stale result.</li>
+<li>Each selector has its own cache and its own count: two selectors never share either.</li>
 </ul>
 <p class="muted">Your Board will show its selectors' recomputation counts live.</p>`,
       starter: `function createSelector(...fns) {
