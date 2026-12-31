@@ -129,7 +129,7 @@ test('returns a fresh object each time', () => { const a = matchRoute('/x', '/x'
       capstone: true,
       prompt: `<p>Write <code>createRouter(routes)</code>, where <code>routes</code> is an array of <code>{ name, path }</code>. It returns <code>{ resolve, href }</code>:</p>
 <ul>
-<li><code>resolve(url)</code> accepts <code>'#/board/7?tab=a'</code> or <code>'/board/7'</code>; an empty url or <code>'#'</code> means <code>'/'</code>. It returns <code>{ name, params, query }</code> or <code>null</code>. <code>query</code> is a plain object; for repeated keys the last value wins.</li>
+<li><code>resolve(url)</code> accepts <code>'#/board/7?tab=a'</code> or <code>'/board/7'</code>; an empty url or <code>'#'</code> means <code>'/'</code>. It returns <code>{ name, params, query }</code> or <code>null</code>. <code>query</code> is a plain object of decoded values (<code>?q=a%20b</code> gives <code>{ q: 'a b' }</code>); for repeated keys the last value wins.</li>
 <li>When several routes match, compare them segment by segment from the left: static beats <code>:param</code>, which beats <code>*</code>. If all compared segments tie, a route without <code>*</code> wins. If it is still a tie, the earlier route wins.</li>
 <li><code>href(name, params = {})</code> builds <code>'#/...'</code>, encoding each parameter with <code>encodeURIComponent</code>. A <code>*</code> value is encoded segment by segment, keeping its slashes. Unknown route names throw, and a missing parameter throws an error that names it.</li>
 </ul>

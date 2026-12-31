@@ -1,6 +1,6 @@
 # JS Forge
 
-Learn serious vanilla JavaScript by writing it. JS Forge is a gamified course for people who already program and want to master the parts that framework work leaves shaky: coercion, scope, closures, `this`, prototypes, modules, the event loop. It also trains you to read AI-generated JavaScript critically, so you don't have to depend on it.
+Learn serious vanilla JavaScript by writing it. JS Forge is a gamified course for people who already program and want to master the parts that framework work leaves shaky: coercion, scope, closures, `this`, prototypes, modules, the event loop. It also trains you to read AI-generated JavaScript critically, so you don't have to depend on it. Tier 1 assumes no JavaScript vocabulary: it opens with a lesson that names the basic terms, and explains each new one where it first appears.
 
 - **Write-the-code challenges** start from a blank stub in an editor with no autocomplete, and hidden tests check them live.
 - **AI review challenges** hand you plausible code an assistant wrote, with a real bug in it. You name the bug, then fix it.
@@ -80,7 +80,7 @@ Challenge types are `code` (stub, tests, solution), `mcq` (predict the output) a
 
 | Tier | Topic | Board part | Status |
 | --- | --- | --- | --- |
-| 1 | Core logic and state | Data helpers and a store | ✅ 8 lessons, 30 challenges |
+| 1 | Core logic and state | Data helpers and a store | ✅ Lesson 0 (vocabulary) + 8 lessons, 34 challenges |
 | 2 | Architecture | Router, event bus, selectors, keyed rendering | ✅ 7 lessons, 26 challenges |
 | 3 | Async and data | Load tasks from a real API | Planned |
 | 4 | Browser and persistence | Drag and drop, offline storage | Planned |

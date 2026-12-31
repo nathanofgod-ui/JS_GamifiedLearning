@@ -67,7 +67,7 @@ describe('structure', () => {
     const ids = challenges.map(c => c.id);
     assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
   });
-  test('lesson numbers run in order', () => assert.deepEqual(lessons.map(l => l.n), lessons.map((_, i) => i + 1)));
+  test('lesson numbers run in order', () => assert.deepEqual(lessons.map(l => l.n), lessons.map((_, i) => i + lessons[0].n)));
   test('every live lesson has placement questions', () => {
     for (const l of lessons) assert.equal(placement[l.id]?.length, 2, l.id);
   });
