@@ -26,7 +26,7 @@ Any static server works (`python3 -m http.server`, for example). Opening `index.
 ### Put it online with GitHub Pages
 
 1. Go to **Settings → Pages**.
-2. Set **Source: Deploy from a branch**, then choose **main** and **/ (root)**.
+2. Set **Source: Deploy from a branch**, then choose **master** and **/ (root)**.
 3. A minute later the course is at `https://<you>.github.io/<repo>/` and your board is at `.../board/`.
 
 ### Your progress
