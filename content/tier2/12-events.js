@@ -58,12 +58,13 @@ console.log(log.join(''));`,
       capstone: true,
       prompt: `<p>Write <code>createEventBus(options = {})</code> returning <code>{ on, once, off, emit }</code>:</p>
 <ul>
-<li><code>on(type, fn)</code> registers a listener and returns a function that removes it. Registering the same function for the same type twice has no extra effect.</li>
+<li><code>on(type, fn)</code> registers a listener and returns a function that removes it; calling that function more than once is harmless. Registering the same function for the same type twice has no extra effect.</li>
 <li><code>once(type, fn)</code> is the same, but the listener is removed just before its first call. Also returns a remover.</li>
 <li><code>off(type, fn)</code> removes <code>fn</code>, whether it was added with <code>on</code> or <code>once</code>. Unknown listeners are ignored.</li>
 <li><code>emit(type, payload)</code> calls the listeners for <code>type</code> in registration order with <code>(payload, type)</code>, then every <code>'*'</code> listener with the same arguments. It returns how many listeners it called.</li>
 <li>Listeners added during an emit are not called by that emit. Listeners removed during an emit, before their turn, are skipped.</li>
 <li>A throwing listener does not stop the others. Errors go to <code>options.onError(error, type)</code> if given; otherwise, once every listener has run, <code>emit</code> rethrows the first error.</li>
+<li>Any string is a valid event name, including names like <code>'constructor'</code> or <code>'toString'</code> that already exist on every object: an event nobody subscribed to has no listeners. Two buses never share listeners.</li>
 </ul>
 <p class="muted">Your Board's activity feed and notifications will run on this bus.</p>`,
       starter: `function createEventBus(options = {}) {

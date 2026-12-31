@@ -101,6 +101,7 @@ console.log(c instanceof Card, c.kind(), Object.getPrototypeOf(Card) === Model);
 <li>The constructor validates through the setters.</li>
 <li><code>toggle()</code> flips the priority and returns <code>this</code>.</li>
 <li><code>toJSON()</code> returns <code>{ id, title, priority }</code>.</li>
+<li><code>toggle</code> and <code>toJSON</code> are ordinary methods, shared on <code>Card.prototype</code>, not arrow-function fields on each instance.</li>
 <li><code>static from(obj)</code> builds an instance of whichever class it is called on.</li>
 <li><code>static count</code> counts how many cards have been constructed.</li>
 </ul>`,

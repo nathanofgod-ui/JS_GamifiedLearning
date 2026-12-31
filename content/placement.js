@@ -1,17 +1,43 @@
 // Placement test: two predict-the-output questions per lesson. Both right = tested out of that lesson.
 export default {
+  basics: [
+    {
+      code: `const box = { size: 2, grow() { this.size = this.size * 2; return this.size; } };
+box.grow();
+console.log(box.grow(), box.size);`,
+      options: ['8 8', '4 4', '4 8', '8 4'],
+      answer: 0,
+      explain: "<code>grow</code> is a method, so inside it <code>this</code> is <code>box</code>. The first call doubles the size from 2 to 4. The second call, inside <code>console.log</code>, doubles it again to 8 and returns 8. By the time <code>box.size</code> is read, it's 8 too."
+    },
+    {
+      prompt: '<p>What does this print, line by line?</p>',
+      code: `function greet(name) {
+  console.log('Hi ' + name);
+}
+const result = greet('Ada');
+console.log(result);`,
+      options: [
+        'Hi Ada, then undefined',
+        'Hi Ada, then Hi Ada',
+        'undefined, then Hi Ada',
+        'Hi Ada, then null'
+      ],
+      answer: 0,
+      explain: "Calling <code>greet('Ada')</code> prints <code>Hi Ada</code>. But the function never uses <code>return</code>, so it gives back <code>undefined</code>, and that's what <code>result</code> holds. Printing something and returning something are different things."
+    }
+  ],
   types: [
     {
       code: 'console.log(typeof typeof 1, Array.isArray(Object.create(Array.prototype)));',
       options: ['number true', 'string false', 'string true', 'number false'],
       answer: 1,
-      explain: "<code>typeof</code> always returns a string, so <code>typeof typeof 1</code> is <code>'string'</code>. An object that merely inherits from <code>Array.prototype</code> is not an array; <code>Array.isArray</code> checks the real thing."
+      explain: "<code>typeof</code> always gives back a string, so <code>typeof typeof 1</code> is <code>typeof 'number'</code>, which is <code>'string'</code>. An object that is merely linked to the array prototype isn't a real array, and <code>Array.isArray</code> only says yes to real arrays."
     },
     {
       code: 'console.log(0.1 + 0.2 === 0.3, Number.MAX_SAFE_INTEGER + 2 === Number.MAX_SAFE_INTEGER + 1);',
       options: ['true false', 'false false', 'false true', 'true true'],
       answer: 2,
-      explain: 'Binary doubles cannot store 0.1 exactly. Past 2<sup>53</sup> only even integers are representable, so <code>2**53 + 1</code> rounds to <code>2**53</code>.'
+      explain: 'Numbers are stored with limited precision, so <code>0.1 + 0.2</code> is 0.30000000000000004, not 0.3. Beyond <code>Number.MAX_SAFE_INTEGER</code>, not every whole number can be stored exactly, so adding 1 and adding 2 can land on the same stored value.'
     }
   ],
   coercion: [
@@ -24,13 +50,13 @@ export default {
         'false false true false'
       ],
       answer: 0,
-      explain: "Arrays become strings (<code>'1'</code>, <code>'1,2'</code>) under <code>==</code>. Relational operators convert <code>null</code> to 0, but <code>==</code> only pairs <code>null</code>/<code>undefined</code> with each other."
+      explain: "Under <code>==</code>, arrays are first turned into text: <code>[1]</code> becomes <code>'1'</code> and <code>[1, 2]</code> becomes <code>'1,2'</code>, so both comparisons are true. <code>&gt;=</code> turns <code>null</code> into 0, so <code>null &gt;= 0</code> is true. But <code>==</code> treats <code>null</code> and <code>undefined</code> specially: they equal each other and nothing else, so <code>undefined == 0</code> is false."
     },
     {
       code: "console.log(1 + '2' - 1, '3' * '4', true + true + '1');",
       options: ['11 12 21', '111 12 21', '11 34 2', '12 12 true1'],
       answer: 0,
-      explain: "<code>1 + '2'</code> is <code>'12'</code>, then <code>-</code> makes it 11. <code>*</code> converts both strings. <code>true + true</code> is 2, then concatenation gives <code>'21'</code>."
+      explain: "<code>1 + '2'</code> joins text: <code>'12'</code>. Then <code>- 1</code> does maths: 11. <code>*</code> always does maths, so <code>'3' * '4'</code> is 12. <code>true + true</code> is 2 (true counts as 1), then <code>+ '1'</code> joins text: <code>'21'</code>."
     }
   ],
   nullish: [
@@ -44,7 +70,7 @@ console.log(o.a || 5, o.a ?? 5, o.b ?? 'x', o.c?.d || 'y', o.z?.d);`,
         '5 0 null y TypeError'
       ],
       answer: 0,
-      explain: '<code>||</code> replaces any falsy value, <code>??</code> only <code>null</code>/<code>undefined</code>. <code>o.z?.d</code> short-circuits to <code>undefined</code> instead of throwing.'
+      explain: "<code>||</code> replaces any falsy value: <code>0 || 5</code> is 5, and <code>o.c?.d</code> is empty text, so <code>|| 'y'</code> gives <code>'y'</code>. <code>??</code> only replaces <code>null</code> and <code>undefined</code>: <code>0 ?? 5</code> stays 0, and <code>null ?? 'x'</code> is <code>'x'</code>. <code>o.z</code> doesn't exist, and <code>?.</code> gives <code>undefined</code> instead of crashing."
     },
     {
       code: `let n = 0;
@@ -57,7 +83,7 @@ x ??= f();
 console.log(n, x);`,
       options: ['2 1', '1 1', '3 2', '2 2'],
       answer: 1,
-      explain: 'Optional chaining short-circuits the whole call, arguments included, so the first <code>f()</code> never runs. <code>??=</code> only evaluates its right side when the target is nullish: once.'
+      explain: "<code>o</code> is <code>null</code>, so <code>o?.go(f())</code> stops straight away and the <code>f()</code> inside the brackets never runs. The first <code>x ??= f()</code> runs <code>f</code> because <code>x</code> is <code>null</code>, setting <code>x</code> to 1. The second does nothing, because <code>x</code> isn't nullish any more. So <code>f</code> ran once."
     }
   ],
   scope: [
@@ -70,7 +96,7 @@ function f() {
 f();`,
       options: ['outer', 'inner', 'undefined', 'ReferenceError'],
       answer: 2,
-      explain: 'The inner <code>var x</code> is hoisted to the top of <code>f</code> and initialised to <code>undefined</code>, shadowing the outer <code>x</code> for the whole function.'
+      explain: 'The <code>var x</code> inside <code>f</code> belongs to the whole function from its first line, starting as <code>undefined</code>. It hides the outer <code>x</code> for the entire function, so <code>console.log</code> sees the inner, not-yet-set <code>x</code>.'
     },
     {
       code: `const fns = [];
@@ -81,7 +107,7 @@ for (var i = 0; i < 3; i++) {
 console.log(fns.map(f => f()).join(','));`,
       options: ['0,2,4', '3,4,5', '3,3,3', '6,6,6'],
       answer: 1,
-      explain: 'There is one <code>var i</code>, which is 3 by the time anything runs. Each iteration has its own <code>let j</code> (0, 1, 2).'
+      explain: "There's only one <code>var i</code>, shared by every pass through the loop, and it's 3 by the time the functions run. But each pass has its own <code>let j</code> (0, 1, 2). So the results are 3 + 0, 3 + 1 and 3 + 2."
     }
   ],
   closures: [
@@ -97,7 +123,7 @@ inc();
 console.log(get(), b.get());`,
       options: ['2 1', '3 1', '3 3', '1 1'],
       answer: 1,
-      explain: "Each <code>make()</code> call has its own <code>n</code>. Destructuring copies the functions, which still close over <code>a</code>'s <code>n</code>; they don't use <code>this</code>, so detaching them is harmless."
+      explain: "Each <code>make()</code> call creates its own <code>n</code>. <code>a.inc</code> runs twice (a's n is 2) and <code>b.inc</code> once (b's n is 1). Copying <code>inc</code> and <code>get</code> out of <code>a</code> is harmless, because they use the remembered <code>n</code>, not <code>this</code>, so <code>inc()</code> makes a's n 3."
     },
     {
       code: `let x = 1;
@@ -110,7 +136,7 @@ function wrap() {
 console.log(wrap());`,
       options: ['1', '2', '3', 'undefined'],
       answer: 1,
-      explain: 'Scope is lexical: <code>show</code> sees the <code>x</code> where it was <b>written</b>, not where it is called. Closures capture variables, not values, so it sees the current value 2.'
+      explain: "A function uses the variables from where it was <b>written</b>, not from where it's called. <code>show</code> was written next to the outer <code>x</code>, so <code>wrap</code>'s own <code>x = 3</code> is irrelevant. It sees the current value of the outer <code>x</code>, which was changed to 2 before the call."
     }
   ],
   this: [
@@ -123,7 +149,7 @@ const bound = who.bind(a);
 console.log(b.who(), bound.call(b), (0, a.who)());`,
       options: ['a a undefined', 'b a undefined', 'b b undefined', 'b a a'],
       answer: 1,
-      explain: "<code>this</code> is decided by the call: <code>b.who()</code> gives <code>b</code>. A bound function ignores <code>call</code>'s receiver. The comma expression yields the bare function, so it is a plain call: <code>undefined</code> in strict mode."
+      explain: "<code>b.who()</code> is called with a dot on <code>b</code>, so <code>this</code> is <code>b</code>. A function made with <code>bind</code> keeps its <code>this</code> (here <code>a</code>), even when <code>call</code> tries to change it. <code>(0, a.who)()</code> is a trick that takes the function out of the object before calling it, so there's no dot and <code>this</code> is <code>undefined</code>."
     },
     {
       code: `'use strict';
@@ -136,7 +162,7 @@ counter.inc().inc();
 try { inc(); } catch (e) { console.log(e.constructor.name, counter.count); }`,
       options: ['TypeError 2', 'TypeError 3', 'Nothing is printed', 'ReferenceError 2'],
       answer: 0,
-      explain: 'Chaining works because <code>inc</code> returns <code>this</code>. The destructured <code>inc</code> is called with no receiver, so <code>this</code> is <code>undefined</code> and reading <code>undefined.count</code> throws a <code>TypeError</code>.'
+      explain: '<code>counter.inc().inc()</code> works because <code>inc</code> returns <code>this</code> (the counter), so the second <code>.inc()</code> is called on the counter again: the count is 2. The <code>inc</code> copied out by destructuring is called with no dot, so <code>this</code> is <code>undefined</code>, and reading <code>this.count</code> throws a <code>TypeError</code>.'
     }
   ],
   arrays: [
@@ -144,7 +170,7 @@ try { inc(); } catch (e) { console.log(e.constructor.name, counter.count); }`,
       code: "console.log([10, 1, 2].sort().join(','), [1, 2, 3].map(parseInt).join(','));",
       options: ['1,2,10 1,2,3', '1,10,2 1,NaN,NaN', '1,10,2 1,2,3', '1,2,10 1,NaN,NaN'],
       answer: 1,
-      explain: 'Default <code>sort</code> compares strings. <code>map</code> passes <code>(value, index)</code>, so <code>parseInt</code> gets radix 1 (invalid) and radix 2 (where 3 is not a digit).'
+      explain: `Without a comparison function, <code>sort</code> compares as text, and <code>'10'</code> comes before <code>'2'</code>. <code>map</code> calls its function with (item, index), so <code>parseInt</code> receives the index as its second argument, which it reads as a number base: base 0 means "default" (1), base 1 doesn't exist (NaN), and in base 2 there's no digit 3 (NaN).`
     },
     {
       code: `const arr = [3, 1, 2];
@@ -158,7 +184,7 @@ console.log(arr.length, arr === sorted, [1, 2, 3].includes(NaN), [NaN].includes(
         '3 true false true 0'
       ],
       answer: 1,
-      explain: '<code>sort</code> sorts in place and returns the same array. <code>includes</code> uses SameValueZero (finds <code>NaN</code>); <code>indexOf</code> uses <code>===</code> (never finds it).'
+      explain: "<code>sort</code> sorts the array itself and returns that same array, so <code>sorted</code> and <code>arr</code> are one array, and pushing 4 makes its length 4. <code>includes</code> can find <code>NaN</code>; <code>indexOf</code> can't, because it compares with <code>===</code> and <code>NaN === NaN</code> is false."
     }
   ],
   state: [
@@ -169,7 +195,7 @@ next.meta.n = 2;
 console.log(state.list.length, state.meta.n, next.list === state.list, Object.isFrozen(next));`,
       options: ['2 1 false false', '2 2 false false', '3 2 false true', '2 2 true false'],
       answer: 1,
-      explain: '<code>freeze</code> is shallow and spread is shallow: <code>next.meta</code> is the same unfrozen object, so the edit shows through <code>state</code>. The spread result is a new, unfrozen object.'
+      explain: "<code>freeze</code> and spread both work on the top level only. <code>next.meta</code> is the same object as <code>state.meta</code>, and it isn't frozen, so the change shows through <code>state</code>. <code>next.list</code> is a new array, and <code>next</code> itself is a new object that isn't frozen."
     },
     {
       code: `const s0 = { cards: [{ id: 1, done: false }] };
@@ -183,7 +209,7 @@ console.log(s0.cards[0].done, s1.cards === s0.cards, s2.cards === s1.cards, s2.c
         'false false false false'
       ],
       answer: 1,
-      explain: '<code>map</code> always returns a new array, even when nothing matched, so <code>s2.cards</code> is new although no card changed. The card objects themselves are reused.'
+      explain: "<code>map</code> always returns a new array, even when nothing matched, so <code>s2.cards</code> is a new array although no card changed. The card objects inside are reused, so <code>s2.cards[0] === s1.cards[0]</code>. <code>s0</code>'s card was never edited: <code>{ ...c, done: true }</code> made a new card."
     }
   ],
   proto: [

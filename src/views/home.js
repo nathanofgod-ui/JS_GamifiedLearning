@@ -11,7 +11,7 @@ export function renderHome(root) {
   const nx = nextUp();
   const due = dueIds().length;
   const cta = h('div', { class: 'cta' });
-  if (nx) cta.append(h('button', { class: 'btn', onclick: () => go({ name: 'lesson', id: nx.L.id, step: doneN === 0 ? entryStep(nx.L) : nx.step }) }, doneN === 0 ? 'Start lesson 1' : 'Continue: ' + nx.L.title, icon('arrow', 16)));
+  if (nx) cta.append(h('button', { class: 'btn', onclick: () => go({ name: 'lesson', id: nx.L.id, step: doneN === 0 ? entryStep(nx.L) : nx.step }) }, (doneN === 0 ? 'Start: ' : 'Continue: ') + nx.L.title, icon('arrow', 16)));
   else cta.append(h('button', { class: 'btn', onclick: () => go({ name: 'board2' }) }, 'Open your Board', icon('arrow', 16)));
   if (due) cta.append(h('button', { class: 'btn ghost', onclick: () => go({ name: 'review' }) }, icon('repeat', 16), 'Review ' + due + ' due'));
   cta.append(h('button', { class: 'btn ghost', onclick: () => go({ name: 'badges' }) }, icon('shield', 16), 'Badges'));
@@ -119,7 +119,7 @@ function progressPanel() {
   };
   return h('section', { class: 'progress-io' },
     h('div', null, h('h3', null, 'Your progress'),
-      h('p', null, 'Saved in this browser only (' + S.xp + ' XP, ' + doneList().length + ' challenges). Export it to move between devices, or between the hosted app and your local copy.')),
+      h('p', null, 'Saved in this browser only (' + S.xp + ' XP, ' + doneList().length + (doneList().length <= 1 ? ' challenge)' : ' challenges)') + '. Export it to move between devices, or between the hosted app and your local copy.')),
     h('div', { class: 'tool-acts' },
       h('button', { class: 'btn ghost sm', onclick: download }, icon('arrow', 14), 'Export'),
       h('button', { class: 'btn ghost sm', onclick: () => file.click() }, icon('reset', 14), 'Import'),

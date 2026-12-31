@@ -1,4 +1,5 @@
 // Every lesson, in course order, plus tier metadata. Add a lesson: create its file, import it here, add it to its tier.
+import basicsLesson from './tier1/00-basics.js';
 import typesLesson from './tier1/01-types.js';
 import coercionLesson from './tier1/02-coercion.js';
 import nullishLesson from './tier1/03-nullish.js';
@@ -22,7 +23,7 @@ export const tiers = [
     sub: 'Types, scope, closures, this, arrays and an immutable store',
     capstone: 'Board, part 1: data helpers and a working state store', board: 'board',
     parts: [['arr-groupby', 'groupBy'], ['state-update', 'updateCard'], ['state-store', 'createStore']],
-    lessons: [typesLesson, coercionLesson, nullishLesson, scopeLesson, closuresLesson, thisLesson, arraysLesson, stateLesson],
+    lessons: [basicsLesson, typesLesson, coercionLesson, nullishLesson, scopeLesson, closuresLesson, thisLesson, arraysLesson, stateLesson],
   },
   {
     n: 2, title: 'Architecture', live: true,

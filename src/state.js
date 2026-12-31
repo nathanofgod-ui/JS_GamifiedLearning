@@ -107,3 +107,10 @@ export function importProgress(text) {
   backfillSrs();
   save();
 }
+
+// Wipes everything: XP, streak, completed challenges, drafts, badges, placement and the review schedule.
+export function resetProgress() {
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, blank());
+  save();
+}
